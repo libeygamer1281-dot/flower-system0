@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سستم تخزين الورد — الرئيسي وفرع النوفليين</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            olive: {
+              50: '#F1F5F3',
+              100: '#DFE9E5',
+              600: '#2F5D50',
+              700: '#24483E',
+            },
+            plum: {
+              50: '#F5F3F7',
+              100: '#E8E2EE',
+              600: '#4A5568',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    tbody td.text-center { direction: ltr; }
+    .hidden { display: none; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f6f7f5;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Mobile vs Desktop View Mode Container */
+    #appShell {
+      transition: max-width 0.25s ease, box-shadow 0.25s ease;
+    }
+    body.view-mobile #appShell {
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #f6f7f5;
+      box-shadow: 0 0 0 1px #e5e7eb, 0 20px 50px -20px rgba(15, 23, 42, 0.18);
+    }
+    body.view-desktop #appShell {
+      max-width: 1280px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* Adaptive Grid helpers driven by View Mode */
+    body.view-mobile .adaptive-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    body.view-desktop .adaptive-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    body.view-mobile .adaptive-cards-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    body.view-desktop .adaptive-cards-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    body.view-mobile .adaptive-form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+    }
+    body.view-desktop .adaptive-form-row {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    body.view-desktop .desktop-span-4 { grid-column: span 4 / span 4; }
+    body.view-desktop .desktop-span-3 { grid-column: span 3 / span 3; }
+    body.view-desktop .desktop-span-5 { grid-column: span 5 / span 5; }
+
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+      animation: fadeIn 0.15s ease-out;
+    }
+    .modal-panel {
+      animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+    .card-press {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .card-press:active { transform: scale(0.985); }
+  </style>
+</head>
+<body class="view-mobile">
+
+  <div id="appShell" class="flex flex-col pb-24">
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e5e7eb] px-3 sm:px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div id="brandIcon" class="w-9 h-9 rounded-2xl bg-olive-50 border border-olive-100 flex items-center justify-center text-olive-600 text-lg font-extrabold">
+            ✿
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">سستم تخزين الورد</h1>
+            <p id="headerSubtitle" class="text-[11px] font-semibold text-slate-500">المخزن الرئيسي • استقبال وتوزيع</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span id="viewModePill" class="text-[10px] font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">هاتف</span>
+          <button
+            id="openSettingsBtn"
+            type="button"
+            title="الإعدادات"
+            class="w-9 h-9 rounded-xl bg-white hover:bg-slate-50 border border-[#e5e7eb] flex items-center justify-center text-base shadow-xs cursor-pointer transition"
+          >
+            ⚙️
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Switch: Main Warehouse vs Nofliyin Branch -->
+      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-2xl border border-[#e5e7eb]">
+        <button
+          type="button"
+          data-loc="main"
+          class="loc-switch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-olive-600 text-white shadow-xs"
+        >
+          المخزن الرئيسي
+        </button>
+        <button
+          type="button"
+          data-loc="nofliyin"
+          class="loc-switch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900"
+        >
+          فرع النوفليين
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== INNER TABS BAR ==================== -->
+    <div class="px-3 sm:px-4 pt-3">
+      <nav id="subTabsNav" class="grid grid-cols-4 gap-1 bg-white p-1 rounded-2xl border border-[#e5e7eb] shadow-xs"></nav>
+      <div id="extraBar" class="mt-2 space-y-2"></div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main id="mainContent" class="flex-1 px-3 sm:px-4 pt-3 space-y-3"></main>
+  </div>
+
+  <!-- ==================== FIXED SMART CART BAR ==================== -->
+  <div id="cartBar" class="hidden fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
+    <div id="cartBarInner" class="pointer-events-auto w-full max-w-[440px] bg-white/95 backdrop-blur border-t border-[#e5e7eb] shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.18)] px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="cartQtyBadge" class="w-9 h-9 rounded-xl bg-olive-50 border border-olive-100 flex items-center justify-center text-olive-700 font-extrabold text-sm shrink-0">0</div>
+        <div class="min-w-0">
+          <div id="cartBarTitle" class="text-xs font-extrabold text-slate-900 truncate">السلة الذكية</div>
+          <div id="cartBarSummary" class="text-[11px] font-semibold text-slate-500 truncate">0 بنود</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="cartClearBtn" type="button" class="px-2.5 py-2 rounded-xl border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50 cursor-pointer">حذف</button>
+        <button id="cartPreviewBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-extrabold hover:bg-slate-50 cursor-pointer">معاينة</button>
+        <button id="cartCommitBtn" type="button" class="px-3.5 py-2 rounded-xl bg-olive-600 hover:bg-olive-700 text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-40">ترحيل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden modal-backdrop bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="modal-panel bg-white w-full max-w-sm rounded-3xl border border-[#e5e7eb] shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50 border-b border-[#e5e7eb] flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">⚙️ إعدادات السستم</h3>
+        <button id="closeSettingsBtn" type="button" class="w-8 h-8 rounded-xl bg-white border border-slate-200 font-bold text-slate-600 cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- View Mode Toggle -->
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-2">وضع عرض الشاشة (للسستم بالكامل)</label>
+          <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl border border-[#e5e7eb]">
+            <button type="button" data-view="mobile" class="view-toggle-btn py-2.5 rounded-xl text-xs font-extrabold cursor-pointer transition">📱 وضع الهاتف</button>
+            <button type="button" data-view="desktop" class="view-toggle-btn py-2.5 rounded-xl text-xs font-extrabold cursor-pointer transition">💻 وضع الكمبيوتر</button>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Actions -->
+        <div class="space-y-2">
+          <button id="undoBatchBtn" type="button" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold cursor-pointer flex items-center justify-between">
+            <span>↺ تراجع عن آخر ترحيل</span>
+            <span id="undoBatchLabel" class="text-[10px] opacity-80"></span>
+          </button>
+
+          <button id="exportJsonBtn" type="button" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">
+            ⬇ تصدير نسخة احتياطية (JSON)
+          </button>
+
+          <label class="block w-full text-right px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">
+            ⬆ استيراد نسخة احتياطية (JSON)
+            <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+          </label>
+
+          <button id="exportCsvBtn" type="button" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer">
+            📊 تصدير سجل الحركات (CSV)
+          </button>
+
+          <button id="zeroBtn" type="button" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+            0️⃣ تصفير للبدء الرسمي
+          </button>
+
+          <button id="resetDemoBtn" type="button" class="w-full text-right px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+            ⟳ إعادة ضبط البيانات التجريبية
+          </button>
+        </div>
+
+        <p id="settingsStats" class="text-[11px] text-center text-slate-400 font-semibold pt-1">محفوظ محلياً في المتصفح</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOWER COLOR MODAL ==================== -->
+  <div id="flowerModal" class="fixed inset-0 z-50 hidden modal-backdrop bg-slate-900/50 flex items-center justify-center p-3">
+    <div class="modal-panel bg-white w-full max-w-md rounded-3xl border border-[#e5e7eb] shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 bg-slate-50 border-b border-[#e5e7eb] flex items-center justify-between">
+        <div>
+          <span id="flowerModalMode" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-olive-50 text-olive-700 border border-olive-100">ترحيل</span>
+          <h3 id="flowerModalTitle" class="text-lg font-extrabold text-slate-900 mt-0.5">الصنف</h3>
+        </div>
+        <button id="closeFlowerModal" type="button" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3 max-h-[75vh] overflow-y-auto custom-scroll">
+        <div id="flowerColorsGrid" class="grid grid-cols-2 gap-2"></div>
+
+        <div id="colorEntryBox" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="selectedColorDot" class="w-4 h-4 rounded-full border border-slate-300 shrink-0"></span>
+              <div>
+                <div id="selectedColorName" class="text-sm font-extrabold text-slate-900">اللون</div>
+                <div id="selectedColorHelper" class="text-[10px] font-semibold text-slate-500"></div>
+              </div>
+            </div>
+            <span id="selectedColorStockHint" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">المتوفر: 0</span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="modalMinus5" type="button" class="w-12 h-12 rounded-xl border border-slate-300 bg-white font-extrabold text-sm cursor-pointer shrink-0">-5</button>
+            <input
+              id="modalQtyInput"
+              type="number"
+              min="1"
+              placeholder="العدد"
+              class="w-full h-12 text-center rounded-xl border-2 border-olive-600 bg-white text-lg font-extrabold text-slate-900 focus:outline-none"
+            />
+            <button id="modalPlus5" type="button" class="w-12 h-12 rounded-xl border border-slate-300 bg-white font-extrabold text-sm cursor-pointer shrink-0">+5</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-mchip="10" class="modal-chip py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-extrabold cursor-pointer">+10</button>
+            <button type="button" data-mchip="25" class="modal-chip py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-extrabold cursor-pointer">+25</button>
+            <button type="button" data-mchip="50" class="modal-chip py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-extrabold cursor-pointer">+50</button>
+          </div>
+
+          <p id="modalStockWarning" class="hidden text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            ⚠️ تنبيه: الكمية أكبر من المتاح في المخزون
+          </p>
+
+          <button id="modalAddBtn" type="button" class="w-full py-2.5 rounded-xl bg-olive-600 hover:bg-olive-700 text-white font-extrabold text-sm shadow-xs cursor-pointer">
+            إضافة للسلة
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PREVIEW CART MODAL ==================== -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden modal-backdrop bg-slate-900/50 flex items-center justify-center p-3">
+    <div class="modal-panel bg-white w-full max-w-md rounded-3xl border border-[#e5e7eb] shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 bg-slate-50 border-b border-[#e5e7eb] flex items-center justify-between">
+        <h3 id="previewModalTitle" class="text-base font-extrabold text-slate-900">معاينة السلة</h3>
+        <button id="closePreviewModal" type="button" class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="previewModalBody" class="p-4 max-h-[55vh] overflow-y-auto custom-scroll space-y-2"></div>
+      <div class="px-4 py-3.5 bg-slate-50 border-t border-[#e5e7eb] flex items-center justify-between gap-2">
+        <div class="text-xs font-extrabold text-slate-800">الإجمالي: <span id="previewModalTotal" class="text-olive-700 text-sm">0</span></div>
+        <div class="flex items-center gap-1.5">
+          <button id="previewCloseOnlyBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs cursor-pointer">إغلاق</button>
+          <button id="previewCommitBtn" type="button" class="px-4 py-2 rounded-xl bg-olive-600 hover:bg-olive-700 text-white font-extrabold text-xs cursor-pointer">تأكيد وترحيل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] w-[90vw] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+  <script>
+    const STORAGE_KEY = 'flower_sys_two_tier_v1';
+
+    const CATALOG = {
+      'جوري': ['أحمر', 'وردي', 'أبيض', 'فوشي', 'برتقالي', 'موف', 'أصفر'],
+      'مني روز': ['أصفر', 'وردي', 'سكري', 'فوشي', 'برتقالي', 'أبيض', 'أحمر'],
+      'جربيرا': ['برتقالي', 'أبيض', 'أصفر', 'وردي', 'أحمر'],
+      'هيدرنجا': ['موف', 'أبيض', 'وردي', 'فوشي']
+    };
+    const ITEMS = Object.keys(CATALOG);
+
+    const COLOR_SWATCHES = {
+      'أحمر': '#dc2626',
+      'وردي': '#ec4899',
+      'أبيض': '#f8fafc',
+      'فوشي': '#d946ef',
+      'برتقالي': '#f97316',
+      'موف': '#8b5cf6',
+      'أصفر': '#eab308',
+      'سكري': '#fde68a'
+    };
+
+    function normalizeColor(item, color) {
+      const c = String(color || '').trim().replace(/\s+/g, ' ');
+      const key = c.replace(/[أإآ]/g, 'ا').replace(/ـ/g, '');
+      if (String(item || '').trim() === 'مني روز') {
+        if (['ابيض ف الاحمر', 'ابيض في الاحمر', 'احمر في الابيض', 'جوميليا'].includes(key)) return 'وردي';
+        if (key === 'مشماشي') return 'برتقالي';
+      }
+      return c;
+    }
+
+    function colorHelperText(item, color) {
+      if (item === 'مني روز' && color === 'وردي') return 'يشمل جوميليا وأبيض ف الأحمر';
+      if (item === 'مني روز' && color === 'برتقالي') return 'يشمل مشماشي';
+      return '';
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    function createInitialData() {
+      const mainOpening = {
+        'جوري': { 'أحمر': 1200, 'وردي': 450, 'أبيض': 300, 'فوشي': 220, 'برتقالي': 180, 'موف': 140, 'أصفر': 90 },
+        'مني روز': { 'أصفر': 150, 'وردي': 240, 'سكري': 110, 'فوشي': 180, 'برتقالي': 200, 'أبيض': 120, 'أحمر': 160 },
+        'جربيرا': { 'برتقالي': 140, 'أبيض': 100, 'أصفر': 160, 'وردي': 90, 'أحمر': 80 },
+        'هيدرنجا': { 'موف': 40, 'أبيض': 50, 'وردي': 35, 'فوشي': 25 }
+      };
+      const nofOpening = {
+        'جوري': { 'أحمر': 350, 'وردي': 140, 'أبيض': 95, 'فوشي': 60, 'برتقالي': 50, 'موف': 35, 'أصفر': 20 },
+        'مني روز': { 'أصفر': 45, 'وردي': 80, 'سكري': 35, 'فوشي': 65, 'برتقالي': 70, 'أبيض': 30, 'أحمر': 40 },
+        'جربيرا': { 'برتقالي': 45, 'أبيض': 30, 'أصفر': 55, 'وردي': 25, 'أحمر': 20 },
+        'هيدرنجا': { 'موف': 12, 'أبيض': 14, 'وردي': 10, 'فوشي': 6 }
+      };
+      return {
+        viewMode: 'mobile',
+        opening: { main: mainOpening, nofliyin: nofOpening },
+        movements: [
+          { id: 'seed_1', loc: 'main', type: 'incoming', date: todayISO(), item: 'جوري', color: 'أحمر', qty: 400, meta: 'مشتريات رئيسية' },
+          { id: 'seed_2', loc: 'main', type: 'incoming', date: todayISO(), item: 'جوري', color: 'وردي', qty: 150, meta: 'مشتريات رئيسية' },
+          { id: 'seed_3', loc: 'transfer', type: 'transfer', date: todayISO(), item: 'جوري', color: 'أحمر', qty: 150, meta: 'تحويل إلى النوفليين' },
+          { id: 'seed_4', loc: 'nofliyin', type: 'sale', date: todayISO(), item: 'جوري', color: 'أحمر', qty: 65, meta: 'علاء' },
+          { id: 'seed_5', loc: 'nofliyin', type: 'sale', date: todayISO(), item: 'مني روز', color: 'وردي', qty: 24, meta: 'عزو' },
+          { id: 'seed_6', loc: 'nofliyin', type: 'waste', date: todayISO(), item: 'هيدرنجا', color: 'أبيض', qty: 2, meta: 'ذبلان' }
+        ],
+        carts: {
+          mainIncoming: [],
+          mainTransfer: [],
+          mainWaste: [],
+          nofSale: [],
+          nofWaste: [],
+          nofReturn: []
+        },
+        lastShipment: [],
+        lastUndo: null,
+        employee: 'علاء',
+        noteMainTransfer: '',
+        noteMainWaste: '',
+        noteNofSale: '',
+        noteNofWaste: '',
+        stockFilterMain: 'الكل',
+        stockFilterNof: 'الكل',
+        stocktakeFilter: 'جوري'
+      };
+    }
+
+    let state = createInitialData();
+    let currentLoc = 'main'; // 'main' | 'nofliyin'
+    let currentTab = 'incoming'; // main: incoming/transfer/waste/stock | nofliyin: sale/waste/stocktake/stock
+    let modalCtx = { cartKey: 'mainTransfer', item: null, color: null, stockLoc: 'main' };
+
+    let storageLocked = false; // يمنع الكتابة فوق بيانات تالفة
+    const draft = { date: '', supplier: '', item: 'جوري', color: 'أحمر' };
+
+    function saveState() {
+      if (storageLocked) { showToast('لم يُحفظ: البيانات المخزنة تالفة. استورد نسخة احتياطية', 'err'); return false; }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+      catch (_) { showToast('⚠️ فشل الحفظ! صدّر نسخة JSON الآن', 'err'); return false; }
+    }
+
+    // يتحقق من البيانات ويوحّد الألوان. يرمي خطأ إذا كان أي جزء تالفاً
+    function sanitize(p) {
+      const bad = () => { throw new Error('invalid'); };
+      if (!p || !p.opening || !Array.isArray(p.movements)) bad();
+      const fix = x => {
+        const color = normalizeColor(x.item, x.color), qty = Number(x.qty);
+        if (!CATALOG[x.item]?.includes(color) || !Number.isFinite(qty) || !qty) bad();
+        if (qty < 0 && x.type !== 'adjustment') bad();
+        return { ...x, color, qty };
+      };
+      const opening = { main: {}, nofliyin: {} };
+      for (const loc of ['main', 'nofliyin']) {
+        for (const [item, colors] of Object.entries(p.opening[loc] || {})) {
+          for (const [c, q] of Object.entries(colors)) {
+            const color = normalizeColor(item, c);
+            if (!CATALOG[item]?.includes(color) || !Number.isFinite(Number(q))) bad();
+            opening[loc][item] ||= {};
+            opening[loc][item][color] = (opening[loc][item][color] || 0) + Number(q);
+          }
+        }
+      }
+      const base = createInitialData();
+      const carts = {};
+      for (const k of Object.keys(base.carts)) carts[k] = (p.carts?.[k] || []).map(fix);
+      const movements = p.movements.map(m => {
+        if (!['incoming', 'transfer', 'sale', 'waste', 'adjustment', 'return'].includes(m.type)) bad();
+        return fix(m);
+      });
+      return { ...base, ...p, opening, movements, carts, lastShipment: (p.lastShipment || []).map(fix) };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = sanitize(JSON.parse(raw));
+        else saveState();
+      } catch (_) {
+        storageLocked = true;
+        showToast('⚠️ تعذرت قراءة البيانات المحفوظة. لم يتم المساس بها', 'err');
+      }
+    }
+
+    function parseQty(v, allowZero) {
+      const t = String(v).trim(), n = Number(t);
+      return /^\d+$/.test(t) && Number.isSafeInteger(n) && (allowZero || n > 0) ? n : null;
+    }
+
+    // يفحص السلة كاملة قبل أي خصم: إما تمر كلها أو لا شيء
+    function stockProblem(cartKey, items) {
+      const loc = cartKey.startsWith('main') ? 'main' : 'nofliyin', need = {};
+      for (const x of items) {
+        const k = x.item + '|' + normalizeColor(x.item, x.color);
+        need[k] = (need[k] || 0) + x.qty;
+      }
+      for (const [k, q] of Object.entries(need)) {
+        const [item, color] = k.split('|'), avail = getStats(loc, item, color).remaining;
+        if (q > avail) return `الكمية أكبر من المتاح: ${item} (${color}) المطلوب ${q} والمتاح ${avail}`;
+      }
+      return '';
+    }
+
+    function showToast(msg, type = 'ok') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'err' ? 'bg-rose-700' : type === 'warn' ? 'bg-amber-700' : 'bg-slate-900';
+      el.className = `pointer-events-auto ${bg} text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold text-center modal-panel`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 250); }, 2500);
+    }
+
+    /* ============== STOCK COMPUTATION ============== */
+    function getStats(loc, item, color) {
+      const opening = Number(state.opening[loc]?.[item]?.[normalizeColor(item, color)] || 0);
+      let incoming = 0, transferOut = 0, transferIn = 0, sale = 0, waste = 0, adj = 0, ret = 0;
+      for (const m of state.movements) {
+        if (m.voided || m.item !== item || normalizeColor(item, m.color) !== normalizeColor(item, color)) continue;
+        if (loc === 'main') {
+          if (m.type === 'return') ret += m.qty;
+          if (m.type === 'adjustment' && m.loc === 'main') adj += m.qty;
+          if (m.type === 'incoming' && m.loc === 'main') incoming += m.qty;
+          if (m.type === 'transfer') transferOut += m.qty;
+          if (m.type === 'waste' && m.loc === 'main') waste += m.qty;
+        } else {
+          if (m.type === 'return') ret += m.qty;
+          if (m.type === 'transfer') transferIn += m.qty;
+          if (m.type === 'sale' && m.loc === 'nofliyin') sale += m.qty;
+          if (m.type === 'waste' && m.loc === 'nofliyin') waste += m.qty;
+          if (m.type === 'adjustment' && m.loc === 'nofliyin') adj += m.qty;
+        }
+      }
+      const remaining = loc === 'main'
+        ? opening + incoming - transferOut - waste + ret + adj
+        : opening + transferIn - sale - waste - ret + adj;
+      return { opening, incoming, transferOut, transferIn, sale, waste, adj, ret, remaining };
+    }
+
+    function getItemTotal(loc, item) {
+      return (CATALOG[item] || []).reduce((sum, c) => sum + getStats(loc, item, c).remaining, 0);
+    }
+
+    function getGoriSplit(loc) {
+      const red = getStats(loc, 'جوري', 'أحمر').remaining;
+      const colors = CATALOG['جوري'].filter(c => c !== 'أحمر').reduce((s, c) => s + getStats(loc, 'جوري', c).remaining, 0);
+      return { red, colors, total: red + colors };
+    }
+
+    /* ============== VIEW MODE ============== */
+    function applyViewMode() {
+      const isMobile = state.viewMode === 'mobile';
+      document.body.classList.toggle('view-mobile', isMobile);
+      document.body.classList.toggle('view-desktop', !isMobile);
+      document.getElementById('viewModePill').textContent = isMobile ? 'هاتف' : 'كمبيوتر';
+      document.getElementById('cartBarInner').style.maxWidth = isMobile ? '440px' : '1280px';
+      document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        const active = btn.dataset.view === state.viewMode;
+        btn.className = active
+          ? 'view-toggle-btn py-2.5 rounded-xl text-xs font-extrabold cursor-pointer transition bg-olive-600 text-white shadow-xs'
+          : 'view-toggle-btn py-2.5 rounded-xl text-xs font-extrabold cursor-pointer transition text-slate-600 hover:text-slate-900';
+      });
+    }
+
+    /* ============== TABS & HEADER ============== */
+    const MAIN_TABS = [
+      { id: 'incoming', label: 'الوارد' },
+      { id: 'transfer', label: 'الترحيل' },
+      { id: 'waste', label: 'التالف' },
+      { id: 'stocktake', label: 'الجرد' },
+      { id: 'stock', label: 'المخزون' }
+    ];
+    const NOF_TABS = [
+      { id: 'sale', label: 'البيع' },
+      { id: 'return', label: 'إرجاع' },
+      { id: 'waste', label: 'التالف' },
+      { id: 'stocktake', label: 'الجرد' },
+      { id: 'stock', label: 'المخزون' }
+    ];
+
+    function renderChrome() {
+      const isMain = currentLoc === 'main';
+      document.getElementById('headerSubtitle').textContent = isMain
+        ? 'المخزن الرئيسي • استقبال وتوزيع'
+        : 'فرع النوفليين • مبيعات وشفتات';
+      document.getElementById('brandIcon').className = isMain
+        ? 'w-9 h-9 rounded-2xl bg-olive-50 border border-olive-100 flex items-center justify-center text-olive-600 text-lg font-extrabold'
+        : 'w-9 h-9 rounded-2xl bg-plum-50 border border-plum-100 flex items-center justify-center text-plum-700 text-lg font-extrabold';
+
+      document.querySelectorAll('.loc-switch-btn').forEach(btn => {
+        const active = btn.dataset.loc === currentLoc;
+        const activeCls = btn.dataset.loc === 'main' ? 'bg-olive-600 text-white shadow-xs' : 'bg-slate-700 text-white shadow-xs';
+        btn.className = active
+          ? `loc-switch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${activeCls}`
+          : 'loc-switch-btn py-2 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      });
+
+      const tabs = isMain ? MAIN_TABS : NOF_TABS;
+      document.getElementById('subTabsNav').innerHTML = tabs.map(t => {
+        const active = t.id === currentTab;
+        const activeCls = isMain ? 'bg-olive-600 text-white' : 'bg-slate-700 text-white';
+        return `<button type="button" onclick="setTab('${t.id}')" class="py-2 rounded-xl text-xs font-extrabold cursor-pointer transition ${active ? activeCls : 'text-slate-600 hover:bg-slate-100'}">${t.label}</button>`;
+      }).join('');
+
+      document.getElementById('subTabsNav').style.gridTemplateColumns = `repeat(${tabs.length}, minmax(0, 1fr))`;
+      renderExtraBar();
+      document.getElementById('settingsStats').textContent = `${state.movements.length} حركة مسجلة محلياً (منها ${state.movements.filter(m => m.voided).length} متراجع عنها)`;
+      const undoBtn = document.getElementById('undoBatchBtn');
+      undoBtn.disabled = !state.lastUndo;
+      undoBtn.classList.toggle('opacity-40', !state.lastUndo);
+      document.getElementById('undoBatchLabel').textContent = state.lastUndo ? state.lastUndo.label : '';
+    }
+
+    function setTab(tabId) {
+      currentTab = tabId;
+      renderAll();
+    }
+
+    /* ============== RENDER CURRENT SCREEN ============== */
+    function renderAll() {
+      applyViewMode();
+      renderChrome();
+      const mc = document.getElementById('mainContent');
+      const cartBar = document.getElementById('cartBar');
+      cartBar.classList.add('hidden');
+
+      if (EXTRA[currentTab]) mc.innerHTML = EXTRA[currentTab]();
+      else if (currentLoc === 'main') {
+        if (currentTab === 'incoming') mc.innerHTML = renderMainIncoming();
+        else if (currentTab === 'transfer') { mc.innerHTML = renderItemGridPage('mainTransfer', 'main', 'الترحيل إلى فرع النوفليين', 'اختر الأصناف والكمية لتحويلها فوراً للنوفليين', ['توريد صباحي', 'تغطية نقص', 'طلبية']); showCartBar('mainTransfer', 'سلة الترحيل للنوفليين', 'تأكيد وترحيل'); }
+        else if (currentTab === 'waste') { mc.innerHTML = renderItemGridPage('mainWaste', 'main', 'تالف المخزن الرئيسي', 'تسجيل أي تالف يحدث قبل التوزيع', ['ذبلان', 'تكسر ساق', 'عيب شحن']); showCartBar('mainWaste', 'سلة تالف الرئيسي', 'ترحيل التالف'); }
+        else if (currentTab === 'stocktake') mc.innerHTML = renderStocktakePage();
+        else mc.innerHTML = renderStockPage('main');
+      } else {
+        if (currentTab === 'sale') { mc.innerHTML = renderNofSalePage(); showCartBar('nofSale', 'سلة البيع', 'تأكيد البيع'); }
+        else if (currentTab === 'return') { mc.innerHTML = renderItemGridPage('nofReturn', 'nofliyin', 'إرجاع للمخزن الرئيسي', 'تنقص من النوفليين وتزيد في الرئيسي', ['فائض', 'ترحيل بالغلط']); showCartBar('nofReturn', 'سلة الإرجاع', 'تأكيد الإرجاع'); }
+        else if (currentTab === 'waste') { mc.innerHTML = renderItemGridPage('nofWaste', 'nofliyin', 'تالف فرع النوفليين', 'تسجيل الورد التالف داخل المحل', ['ذبلان', 'تكسر ساق', 'نهاية شفت']); showCartBar('nofWaste', 'سلة تالف النوفليين', 'ترحيل التالف'); }
+        else if (currentTab === 'stocktake') mc.innerHTML = renderStocktakePage();
+        else mc.innerHTML = renderStockPage('nofliyin');
+      }
+    }
+
+    function renderMainIncoming() {
+      const inc = state.carts.mainIncoming;
+      const total = inc.reduce((s, i) => s + i.qty, 0);
+      return `
+        <div class="bg-white rounded-3xl border border-[#e5e7eb] p-4 space-y-4">
+          <div class="adaptive-form-row">
+            <div class="desktop-span-4">
+              <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
+              <input id="incDate" type="date" value="${draft.date || todayISO()}" onchange="draft.date=this.value" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold" />
+            </div>
+            <div class="desktop-span-5">
+              <label class="block text-xs font-bold text-slate-600 mb-1">اسم المورد أو الشركة</label>
+              <input id="incSupplier" type="text" value="${draft.supplier.replace(/"/g, '&quot;')}" oninput="draft.supplier=this.value" placeholder="مثال: مشتريات رئيسية" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold" />
+            </div>
+            <div class="desktop-span-3 flex items-end">
+              <button type="button" onclick="repeatLastShipment()" class="w-full py-2.5 rounded-xl bg-olive-50 hover:bg-olive-100 text-olive-700 border border-olive-100 text-xs font-extrabold cursor-pointer">↺ تكرار آخر شحنة</button>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <div class="adaptive-form-row">
+            <div class="desktop-span-4">
+              <label class="block text-xs font-bold text-slate-600 mb-1">الصنف</label>
+              <select id="incItem" onchange="draft.item=this.value; updateIncColors()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-extrabold">
+                ${ITEMS.map(i => `<option value="${i}" ${i === draft.item ? 'selected' : ''}>${i}</option>`).join('')}
+              </select>
+            </div>
+            <div class="desktop-span-4">
+              <label class="block text-xs font-bold text-slate-600 mb-1">اللون</label>
+              <select id="incColor" onchange="draft.color=this.value" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold">
+                ${CATALOG[draft.item].map(c => `<option value="${c}" ${c === draft.color ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="desktop-span-4">
+              <label class="block text-xs font-bold text-slate-600 mb-1">العدد</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjInc(-5)" class="w-11 h-11 rounded-xl border border-slate-300 bg-slate-100 font-extrabold text-sm cursor-pointer">-5</button>
+                <input id="incQty" type="number" min="1" placeholder="العدد" class="w-full h-11 text-center rounded-xl border-2 border-olive-600 font-extrabold text-base" />
+                <button type="button" onclick="adjInc(5)" class="w-11 h-11 rounded-xl border border-slate-300 bg-slate-100 font-extrabold text-sm cursor-pointer">+5</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 mt-1.5">
+                <button type="button" onclick="adjInc(10)" class="py-1 rounded-lg bg-olive-50 text-olive-700 border border-olive-100 text-xs font-extrabold cursor-pointer">+10</button>
+                <button type="button" onclick="adjInc(25)" class="py-1 rounded-lg bg-olive-50 text-olive-700 border border-olive-100 text-xs font-extrabold cursor-pointer">+25</button>
+                <button type="button" onclick="adjInc(50)" class="py-1 rounded-lg bg-olive-50 text-olive-700 border border-olive-100 text-xs font-extrabold cursor-pointer">+50</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="addIncomingItem()" class="w-full py-3 rounded-xl bg-olive-600 hover:bg-olive-700 text-white font-extrabold text-sm cursor-pointer shadow-xs">+ إضافة إلى مراجعة الوارد</button>
+
+          <div class="rounded-2xl bg-slate-50 border border-[#e5e7eb] p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-800">مراجعة الوارد قبل الترحيل</span>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-olive-100 text-olive-700">${total} وردة</span>
+            </div>
+            ${inc.length === 0
+              ? `<div class="text-center py-5 text-xs text-slate-400 font-semibold">لا توجد أصناف مضافة بعد</div>`
+              : inc.map((x, i) => `
+                <div class="flex items-center justify-between bg-white rounded-xl border border-slate-200 px-3 py-2">
+                  <div class="text-xs font-extrabold text-slate-800">${x.item} — <span class="text-olive-700">${x.color}</span> <span class="mr-1 px-2 py-0.5 rounded-full bg-olive-50 text-olive-700">${x.qty}</span></div>
+                  <button type="button" onclick="removeCartItem('mainIncoming', ${i})" class="text-[11px] font-bold text-rose-700 px-2 py-1 rounded-lg border border-rose-200 cursor-pointer">حذف</button>
+                </div>
+              `).join('')
+            }
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="state.carts.mainIncoming=[]; saveState(); renderAll();" class="px-4 py-3 rounded-xl border border-rose-200 text-rose-700 text-xs font-bold cursor-pointer">مسح</button>
+            <button type="button" ${inc.length === 0 ? 'disabled' : ''} onclick="commitIncoming()" class="flex-1 py-3 rounded-xl bg-olive-600 hover:bg-olive-700 text-white text-sm font-extrabold cursor-pointer disabled:opacity-40">تأكيد وترحيل للمخزن الرئيسي</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNofSalePage() {
+      const note = state.noteNofSale;
+      return `
+        <div class="bg-white rounded-3xl border border-[#e5e7eb] p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex-1">
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">التاريخ</label>
+              <input id="activeDate" type="date" value="${draft.date || todayISO()}" onchange="draft.date=this.value" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-500 mb-1">الموظف</label>
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                ${['علاء', 'عزو'].map(emp => `
+                  <button type="button" onclick="state.employee='${emp}'; saveState(); renderAll();" class="px-4 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${state.employee === emp ? 'bg-slate-700 text-white' : 'text-slate-600'}">${emp}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${['فرع السياحية', 'بوكيه', 'مناسبات'].map(n => `
+              <button type="button" onclick="state.noteNofSale = state.noteNofSale==='${n}' ? '' : '${n}'; renderAll();" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${note === n ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-50 text-slate-600 border-slate-200'}">${n}</button>
+            `).join('')}
+          </div>
+
+          <hr class="border-slate-100" />
+          ${renderFlowerCardsHtml('nofSale', 'nofliyin')}
+        </div>
+      `;
+    }
+
+    function renderItemGridPage(cartKey, stockLoc, title, subtitle, noteChips) {
+      const noteKey = cartKey === 'mainTransfer' ? 'noteMainTransfer' : cartKey === 'mainWaste' ? 'noteMainWaste' : cartKey === 'nofReturn' ? 'noteNofReturn' : 'noteNofWaste';
+      const activeNote = state[noteKey] || '';
+      return `
+        <div class="bg-white rounded-3xl border border-[#e5e7eb] p-4 space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">${title}</h2>
+              <p class="text-[11px] text-slate-500 font-semibold">${subtitle}</p>
+            </div>
+            <input id="activeDate" type="date" value="${draft.date || todayISO()}" onchange="draft.date=this.value" class="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-bold shrink-0" />
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${noteChips.map(n => `
+              <button type="button" onclick="state.${noteKey} = state.${noteKey}==='${n}' ? '' : '${n}'; renderAll();" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer ${activeNote === n ? 'bg-olive-600 text-white border-olive-600' : 'bg-slate-50 text-slate-600 border-slate-200'}">${n}</button>
+            `).join('')}
+          </div>
+
+          <hr class="border-slate-100" />
+          ${renderFlowerCardsHtml(cartKey, stockLoc)}
+        </div>
+      `;
+    }
+
+    function renderFlowerCardsHtml(cartKey, stockLoc) {
+      const cart = state.carts[cartKey] || [];
+      return `
+        <div class="adaptive-grid">
+          ${ITEMS.map(item => {
+            const total = getItemTotal(stockLoc, item);
+            const inCart = cart.filter(i => i.item === item).reduce((s, i) => s + i.qty, 0);
+            const dots = CATALOG[item].slice(0, 5).map(c => `<span class="w-2.5 h-2.5 rounded-full border border-slate-300" style="background:${COLOR_SWATCHES[c]}"></span>`).join('');
+            return `
+              <button type="button" onclick="openFlowerModal('${cartKey}', '${item}', '${stockLoc}')" class="card-press relative text-right bg-slate-50/70 hover:bg-white rounded-2xl border border-[#e5e7eb] hover:border-olive-600 p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer">
+                ${inCart > 0 ? `<span class="absolute -top-2 -left-2 px-2 py-0.5 rounded-full bg-olive-600 text-white text-[10px] font-extrabold shadow">في السلة: ${inCart}</span>` : ''}
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-extrabold text-sm text-slate-900">${item}</span>
+                  <span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-800">${total}</span>
+                </div>
+                <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/70">
+                  <div class="flex items-center gap-1">${dots}</div>
+                  <span class="text-[10px] font-semibold text-slate-500">${CATALOG[item].length} ألوان</span>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    /* ============== CREATIVE STOCK PAGE (WITH GORI RED / COLORS SPLIT) ============== */
+    function renderStockPage(loc) {
+      const filterKey = loc === 'main' ? 'stockFilterMain' : 'stockFilterNof';
+      const selected = state[filterKey] || 'الكل';
+      const isMain = loc === 'main';
+      const gori = getGoriSplit(loc);
+      const grandTotal = ITEMS.reduce((s, i) => s + getItemTotal(loc, i), 0);
+
+      const chips = ['الكل', ...ITEMS].map(f => {
+        const active = selected === f;
+        const cls = active
+          ? (isMain ? 'bg-olive-600 text-white border-olive-600' : 'bg-slate-700 text-white border-slate-700')
+          : 'bg-white text-slate-600 border-[#e5e7eb] hover:bg-slate-50';
+        return `<button type="button" onclick="state.${filterKey}='${f}'; renderAll();" class="px-3 py-1.5 rounded-full border text-xs font-extrabold whitespace-nowrap cursor-pointer transition ${cls}">${f === 'الكل' ? 'الكل (جميع الأصناف)' : f}</button>`;
+      }).join('');
+
+      let bodyHtml = '';
+      if (selected === 'الكل') {
+        bodyHtml = `
+          <div class="adaptive-cards-2">
+            ${ITEMS.map(item => {
+              const total = getItemTotal(loc, item);
+              const pct = grandTotal > 0 ? Math.round((total / grandTotal) * 100) : 0;
+              return `
+                <div onclick="state.${filterKey}='${item}'; renderAll();" class="card-press bg-white rounded-3xl border border-[#e5e7eb] p-4 space-y-3 cursor-pointer">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h3 class="text-base font-extrabold text-slate-900">${item}</h3>
+                      <span class="text-[11px] font-semibold text-slate-500">${CATALOG[item].length} ألوان معتمدة</span>
+                    </div>
+                    <div class="text-left">
+                      <div class="text-xl font-extrabold ${isMain ? 'text-olive-700' : 'text-slate-800'}">${total.toLocaleString('en-US')}</div>
+                      <div class="text-[10px] font-bold text-slate-400">وردة (${pct}%)</div>
+                    </div>
+                  </div>
+
+                  <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full ${isMain ? 'bg-olive-600' : 'bg-slate-700'}" style="width:${Math.max(4, pct)}%"></div>
+                  </div>
+
+                  ${item === 'جوري' ? `
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                      <div class="rounded-2xl bg-rose-50 border border-rose-200 px-3 py-2 flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-rose-800">جوري أحمر</span>
+                        <span class="text-sm font-extrabold text-rose-700">${gori.red.toLocaleString('en-US')}</span>
+                      </div>
+                      <div class="rounded-2xl bg-gradient-to-l from-pink-50 via-amber-50 to-purple-50 border border-pink-200 px-3 py-2 flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-slate-800">جوري ألوان</span>
+                        <span class="text-sm font-extrabold text-pink-700">${gori.colors.toLocaleString('en-US')}</span>
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      ${CATALOG[item].map(c => `
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700">
+                          <span class="w-2 h-2 rounded-full border border-slate-300" style="background:${COLOR_SWATCHES[c]}"></span>
+                          ${c}: <b>${getStats(loc, item, c).remaining}</b>
+                        </span>
+                      `).join('')}
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="rounded-3xl ${isMain ? 'bg-olive-600' : 'bg-slate-800'} text-white p-4 flex items-center justify-between shadow-sm">
+            <div>
+              <div class="text-xs font-bold opacity-85">المجموع الكلي — ${isMain ? 'المخزن الرئيسي' : 'فرع النوفليين'}</div>
+              <div class="text-[11px] opacity-75">يشمل جميع الأصناف والألوان المعتمدة</div>
+            </div>
+            <div class="text-2xl font-extrabold">${grandTotal.toLocaleString('en-US')}</div>
+          </div>
+        `;
+      } else {
+        const colors = CATALOG[selected];
+        const totalItem = getItemTotal(loc, selected);
+        const colHeaders = isMain
+          ? ['المتبقي', 'الافتتاحي', 'الوارد', 'المرحّل', 'التالف', 'مرتجع', 'تسوية']
+          : ['المتبقي', 'الافتتاحي', 'من الرئيسي', 'المباع', 'التالف', 'مرتجع', 'تسوية'];
+
+        bodyHtml = `
+          ${selected === 'جوري' ? `
+            <!-- MANDATORY SUPPLIER INVOICE KPI SPLIT FOR GORI -->
+            <div class="grid grid-cols-1 gap-2.5">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-3xl bg-rose-600 text-white p-4 shadow-xs">
+                  <div class="text-[11px] font-bold opacity-90">جوري أحمر (مستقل)</div>
+                  <div class="text-2xl font-extrabold mt-1">${gori.red.toLocaleString('en-US')}</div>
+                  <div class="text-[10px] opacity-80 mt-0.5">يُحسب لوحده في الفاتورة</div>
+                </div>
+                <div class="rounded-3xl bg-gradient-to-br from-pink-500 via-purple-500 to-amber-500 text-white p-4 shadow-xs">
+                  <div class="text-[11px] font-bold opacity-95">جوري ألوان (مجمّع)</div>
+                  <div class="text-2xl font-extrabold mt-1">${gori.colors.toLocaleString('en-US')}</div>
+                  <div class="text-[10px] opacity-85 mt-0.5">باقي الألوان مع بعض</div>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-white border border-[#e5e7eb] px-4 py-3 flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-700">الإجمالي العام للجوري (أحمر + ألوان)</span>
+                <span class="text-xl font-extrabold text-slate-900">${gori.total.toLocaleString('en-US')}</span>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="bg-white rounded-3xl border border-[#e5e7eb] overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+              <h3 class="text-sm font-extrabold text-slate-900">تفاصيل ألوان: ${selected}</h3>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">الإجمالي: ${totalItem}</span>
+            </div>
+
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-right border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] font-extrabold text-slate-500 bg-white">
+                    <th class="py-2.5 px-3">اللون</th>
+                    ${colHeaders.map(h => `<th class="py-2.5 px-2 text-center">${h}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${colors.map(c => {
+                    const s = getStats(loc, selected, c);
+                    const helper = colorHelperText(selected, c);
+                    return `
+                      <tr class="${selected === 'جوري' && c === 'أحمر' ? 'bg-rose-50/40' : ''}">
+                        <td class="py-2.5 px-3 font-extrabold text-slate-900">
+                          <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full border border-slate-300 shrink-0" style="background:${COLOR_SWATCHES[c]}"></span>
+                            <div>
+                              <div>${c}</div>
+                              ${helper ? `<div class="text-[9px] font-semibold text-slate-400">${helper}</div>` : ''}
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-2.5 px-2 text-center font-extrabold text-slate-900 text-sm">${s.remaining}</td>
+                        <td class="py-2.5 px-2 text-center font-semibold text-slate-600">${s.opening}</td>
+                        <td class="py-2.5 px-2 text-center font-semibold text-emerald-700">+${isMain ? s.incoming : s.transferIn}</td>
+                        <td class="py-2.5 px-2 text-center font-semibold text-amber-700">-${isMain ? s.transferOut : s.sale}</td>
+                        <td class="py-2.5 px-2 text-center font-semibold text-rose-700">-${s.waste}</td>
+                        <td class="py-2.5 px-2 text-center">${isMain ? '+' : '-'}${s.ret}</td>
+                        <td class="py-2.5 px-2 text-center text-sky-700">${s.adj > 0 ? '+' : ''}${s.adj}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1">${chips}</div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    /* ============== STOCKTAKE (NOFLIYIN) ============== */
+    function renderStocktakePage() {
+      const item = state.stocktakeFilter || 'جوري';
+      const colors = CATALOG[item] || [];
+      return `
+        <div class="bg-white rounded-3xl border border-[#e5e7eb] p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-900">الجرد السريع (${currentLoc === 'main' ? 'المخزن الرئيسي' : 'فرع النوفليين'})</h2>
+              <p class="text-[11px] text-slate-500 font-semibold">أدخل العدد الفعلي لحساب الفرق فوراً</p>
+            </div>
+            <select onchange="state.stocktakeFilter=this.value; renderAll();" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-extrabold">
+              ${ITEMS.map(i => `<option value="${i}" ${i === item ? 'selected' : ''}>${i}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 font-extrabold">
+                  <th class="py-2 px-2">اللون</th>
+                  <th class="py-2 px-2 text-center">المسجل</th>
+                  <th class="py-2 px-2 text-center w-24">الفعلي</th>
+                  <th class="py-2 px-2 text-center">الفرق</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${colors.map(c => {
+                  const rec = getStats(currentLoc, item, c).remaining;
+                  return `
+                    <tr>
+                      <td class="py-2.5 px-2 font-extrabold text-slate-900 flex items-center gap-1.5">
+                        <span class="w-3 h-3 rounded-full border border-slate-300" style="background:${COLOR_SWATCHES[c]}"></span>${c}
+                      </td>
+                      <td class="py-2.5 px-2 text-center font-extrabold text-slate-700">${rec}</td>
+                      <td class="py-2.5 px-2 text-center">
+                        <input type="number" min="0" data-color="${c}" data-rec="${rec}" oninput="calcDiff(this)" placeholder="الفعلي" class="st-inp w-20 text-center rounded-xl border border-slate-300 bg-slate-50 py-1.5 font-extrabold" />
+                      </td>
+                      <td class="py-2.5 px-2 text-center font-extrabold st-diff" data-color="${c}">—</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <input id="stReason" type="text" placeholder="سبب الفرق (إلزامي لو فيه فرق)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm" />
+          <button type="button" onclick="commitStocktake()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-sm cursor-pointer">تسوية الجرد ومطابقة الرصيد</button>
+        </div>
+      `;
+    }
+
+    function calcDiff(inp) {
+      const c = inp.dataset.color;
+      const rec = Number(inp.dataset.rec || 0);
+      const cell = document.querySelector(`.st-diff[data-color="${c}"]`);
+      if (inp.value === '') { cell.textContent = '—'; cell.className = 'py-2.5 px-2 text-center font-extrabold st-diff text-slate-400'; return; }
+      const diff = Number(inp.value) - rec;
+      if (diff === 0) { cell.textContent = '0'; cell.className = 'py-2.5 px-2 text-center font-extrabold st-diff text-emerald-700'; }
+      else if (diff < 0) { cell.textContent = `${diff}`; cell.className = 'py-2.5 px-2 text-center font-extrabold st-diff text-rose-700'; }
+      else { cell.textContent = `+${diff}`; cell.className = 'py-2.5 px-2 text-center font-extrabold st-diff text-sky-700'; }
+    }
+
+    function commitStocktake() {
+      const item = state.stocktakeFilter;
+      const inputs = Array.from(document.querySelectorAll('.st-inp')).filter(i => i.value !== '');
+      if (!inputs.length) return showToast('أدخل عدداً فعلياً واحداً على الأقل', 'warn');
+      if (inputs.some(i => parseQty(i.value, true) === null)) return showToast('الرصيد الفعلي يجب أن يكون عدداً صحيحاً (0 أو أكثر)', 'err');
+      const reason = document.getElementById('stReason').value.trim();
+      if (!reason && inputs.some(i => Number(i.value) !== getStats(currentLoc, item, i.dataset.color).remaining)) return showToast('اكتب سبب الفرق أولاً', 'err');
+      const prevLen = state.movements.length;
+      let changed = 0;
+      inputs.forEach(inp => {
+        const diff = Number(inp.value) - getStats(currentLoc, item, inp.dataset.color).remaining;
+        if (diff === 0) return;
+        changed++;
+        state.movements.push({
+          id: 'adj_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          loc: currentLoc, type: 'adjustment', date: todayISO(), item, color: inp.dataset.color, qty: diff, meta: 'تسوية جرد: ' + reason
+        });
+      });
+      if (!changed) return showToast('الأرصدة مطابقة تماماً');
+      state.lastUndo = { label: 'تسوية الجرد', prevLen };
+      saveState(); renderAll();
+      showToast(`تمت تسوية الجرد لـ ${changed} ألوان`);
+    }
+
+    /* ============== INCOMING HELPERS ============== */
+    function updateIncColors() {
+      const item = document.getElementById('incItem').value;
+      draft.color = CATALOG[item][0];
+      document.getElementById('incColor').innerHTML = (CATALOG[item] || []).map(c => {
+        const h = colorHelperText(item, c);
+        return `<option value="${c}">${h ? `${c} (${h})` : c}</option>`;
+      }).join('');
+    }
+    function adjInc(d) {
+      const el = document.getElementById('incQty');
+      el.value = Math.max(1, Number(el.value || 0) + d);
+    }
+    function addIncomingItem() {
+      const item = document.getElementById('incItem').value;
+      const color = normalizeColor(item, document.getElementById('incColor').value);
+      const qty = parseQty(document.getElementById('incQty').value);
+      if (!qty) return showToast('أدخل عدداً صحيحاً', 'err');
+      const ex = state.carts.mainIncoming.find(x => x.item === item && x.color === color);
+      if (ex) ex.qty += qty;
+      else state.carts.mainIncoming.push({ item, color, qty });
+      saveState(); renderAll();
+      showToast(`أضيف ${qty} من ${item} (${color})`);
+    }
+    function repeatLastShipment() {
+      if (!state.lastShipment.length) return showToast('لا توجد شحنة سابقة', 'warn');
+      state.carts.mainIncoming = state.lastShipment.map(x => ({ ...x }));
+      saveState(); renderAll();
+      showToast('تم تحميل آخر شحنة للمراجعة');
+    }
+    function commitIncoming() {
+      const items = state.carts.mainIncoming;
+      if (!items.length) return;
+      const date = document.getElementById('incDate')?.value || todayISO();
+      const supplier = document.getElementById('incSupplier')?.value || 'مشتريات رئيسية';
+      const prevLen = state.movements.length;
+      items.forEach(x => {
+        state.movements.push({ id: 'in_' + Date.now() + Math.random().toString(36).slice(2, 5), loc: 'main', type: 'incoming', date, item: x.item, color: x.color, qty: x.qty, meta: supplier });
+      });
+      state.lastShipment = items.map(x => ({ ...x }));
+      state.carts.mainIncoming = [];
+      draft.supplier = ''; draft.date = '';
+      state.lastUndo = { label: 'وارد الرئيسي', prevLen };
+      saveState(); renderAll();
+      showToast('تم ترحيل الوارد إلى المخزن الرئيسي');
+    }
+
+    /* ============== FLOWER MODAL & CART BAR ============== */
+    function openFlowerModal(cartKey, item, stockLoc) {
+      modalCtx = { cartKey, item, color: null, stockLoc };
+      document.getElementById('flowerModalTitle').textContent = item;
+      document.getElementById('flowerModalMode').textContent = stockLoc === 'main' ? 'المخزن الرئيسي' : 'فرع النوفليين';
+      document.getElementById('colorEntryBox').classList.add('hidden');
+      document.getElementById('flowerColorsGrid').innerHTML = (CATALOG[item] || []).map(c => {
+        const avail = getStats(stockLoc, item, c).remaining;
+        const h = colorHelperText(item, c);
+        return `
+          <button type="button" onclick="selectModalColor('${c}')" data-c="${c}" class="mcolor-btn p-2.5 rounded-2xl border border-[#e5e7eb] bg-white hover:border-olive-600 text-right cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-xs text-slate-900">${c}</span>
+              <span class="w-3 h-3 rounded-full border border-slate-300" style="background:${COLOR_SWATCHES[c]}"></span>
+            </div>
+            ${h ? `<div class="text-[9px] font-semibold text-slate-400 mt-0.5">${h}</div>` : ''}
+            <div class="text-[11px] font-extrabold mt-1 ${avail === 0 ? 'text-rose-600' : 'text-slate-600'}">المتوفر: ${avail}</div>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('flowerModal').classList.remove('hidden');
+    }
+
+    function selectModalColor(color) {
+      modalCtx.color = color;
+      const avail = getStats(modalCtx.stockLoc, modalCtx.item, color).remaining;
+      document.getElementById('selectedColorDot').style.background = COLOR_SWATCHES[color];
+      document.getElementById('selectedColorName').textContent = color;
+      document.getElementById('selectedColorHelper').textContent = colorHelperText(modalCtx.item, color);
+      document.getElementById('selectedColorStockHint').textContent = `المتوفر: ${avail}`;
+      document.getElementById('modalQtyInput').value = '';
+      document.getElementById('modalStockWarning').classList.add('hidden');
+      document.getElementById('colorEntryBox').classList.remove('hidden');
+      setTimeout(() => document.getElementById('modalQtyInput').focus(), 40);
+    }
+
+    function adjModalQty(d) {
+      const inp = document.getElementById('modalQtyInput');
+      inp.value = Math.max(1, Number(inp.value || 0) + d);
+      checkModalWarn();
+    }
+    function checkModalWarn() {
+      const qty = Number(document.getElementById('modalQtyInput').value || 0);
+      const avail = getStats(modalCtx.stockLoc, modalCtx.item, modalCtx.color).remaining;
+      document.getElementById('modalStockWarning').classList.toggle('hidden', !(qty > avail && qty > 0));
+    }
+
+    function showCartBar(cartKey, title, commitText) {
+      const cart = state.carts[cartKey] || [];
+      const qty = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cartBar').classList.remove('hidden');
+      document.getElementById('cartBarTitle').textContent = title;
+      document.getElementById('cartQtyBadge').textContent = qty;
+      document.getElementById('cartBarSummary').textContent = cart.length ? `${cart.length} بنود • ${qty} وردة` : 'السلة فارغة';
+      document.getElementById('cartCommitBtn').textContent = commitText;
+      document.getElementById('cartCommitBtn').disabled = cart.length === 0;
+      document.getElementById('cartClearBtn').onclick = () => { state.carts[cartKey] = []; saveState(); renderAll(); };
+      document.getElementById('cartPreviewBtn').onclick = () => openPreview(cartKey, title);
+      document.getElementById('cartCommitBtn').onclick = () => commitCart(cartKey);
+    }
+
+    function removeCartItem(cartKey, idx) {
+      state.carts[cartKey].splice(idx, 1);
+      saveState(); renderAll();
+    }
+
+    function openPreview(cartKey, title) {
+      const items = state.carts[cartKey] || [];
+      if (!items.length) return showToast('السلة فارغة', 'warn');
+      document.getElementById('previewModalTitle').textContent = title;
+      document.getElementById('previewModalBody').innerHTML = items.map((x, idx) => `
+        <div class="flex items-center justify-between bg-slate-50 rounded-2xl border border-slate-200 p-3">
+          <div class="text-xs font-extrabold text-slate-900">${x.item} — ${x.color}</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="modPreview('${cartKey}', ${idx}, -1, '${title}')" class="w-7 h-7 rounded-lg border bg-white font-extrabold cursor-pointer">-</button>
+            <span class="w-8 text-center text-xs font-extrabold">${x.qty}</span>
+            <button type="button" onclick="modPreview('${cartKey}', ${idx}, 1, '${title}')" class="w-7 h-7 rounded-lg border bg-white font-extrabold cursor-pointer">+</button>
+            <button type="button" onclick="modPreview('${cartKey}', ${idx}, -9999, '${title}')" class="px-2 h-7 rounded-lg border border-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer">حذف</button>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('previewModalTotal').textContent = items.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('previewCommitBtn').onclick = () => commitCart(cartKey);
+      document.getElementById('previewModal').classList.remove('hidden');
+    }
+
+    function modPreview(cartKey, idx, d, title) {
+      const c = state.carts[cartKey];
+      const next = c[idx].qty + d;
+      if (d > 0) {
+        const problem = stockProblem(cartKey, [{ ...c[idx], qty: next }]);
+        if (problem) return showToast(problem, 'err');
+      }
+      if (next <= 0) c.splice(idx, 1); else c[idx].qty = next;
+      saveState(); renderAll();
+      if (!c.length) document.getElementById('previewModal').classList.add('hidden');
+      else openPreview(cartKey, title);
+    }
+
+    function commitCart(cartKey) {
+      const items = state.carts[cartKey] || [];
+      if (!items.length) return;
+      const problem = stockProblem(cartKey, items);
+      if (problem) return showToast(problem, 'err');
+      const date = document.getElementById('activeDate')?.value || todayISO();
+      const prevLen = state.movements.length;
+      const type = cartKey === 'mainTransfer' ? 'transfer' : cartKey === 'nofSale' ? 'sale' : cartKey === 'nofReturn' ? 'return' : 'waste';
+      const loc = cartKey.startsWith('main') ? 'main' : 'nofliyin';
+      const meta = cartKey === 'nofSale'
+        ? `${state.employee}${state.noteNofSale ? ' - ' + state.noteNofSale : ''}`
+        : cartKey === 'mainTransfer'
+          ? (state.noteMainTransfer || 'تحويل إلى النوفليين')
+          : cartKey === 'mainWaste'
+            ? (state.noteMainWaste || 'تالف الرئيسي')
+            : cartKey === 'nofReturn' ? (state.noteNofReturn || 'إرجاع للرئيسي') : (state.noteNofWaste || 'تالف النوفليين');
+
+      items.forEach(x => {
+        state.movements.push({
+          id: 'mv_' + Date.now() + Math.random().toString(36).slice(2, 5),
+          loc, type, date, item: x.item, color: x.color, qty: x.qty, meta
+        });
+      });
+      state.carts[cartKey] = [];
+      draft.date = '';
+      state.lastUndo = { label: type === 'transfer' ? 'الترحيل' : type === 'sale' ? 'البيع' : type === 'return' ? 'الإرجاع' : 'التالف', prevLen };
+      saveState(); renderAll();
+      document.getElementById('previewModal').classList.add('hidden');
+      showToast(type === 'transfer' ? 'تم الترحيل وخصم الكمية من الرئيسي وإضافتها للنوفليين' : 'تم الترحيل بنجاح');
+    }
+
+    /* ============== السجل والملخص والتنبيهات ============== */
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const TYPE = { incoming: 'وارد', transfer: 'ترحيل للنوفليين', return: 'إرجاع للرئيسي', sale: 'بيع', waste: 'تالف', adjustment: 'تسوية' };
+    const locName = l => l === 'main' ? 'الرئيسي' : 'النوفليين';
+    const card = h => `<div class="bg-white rounded-3xl border border-[#e5e7eb] p-4 space-y-2 text-xs">${h}</div>`;
+    const btn = 'px-3 py-2 rounded-xl border text-xs font-extrabold cursor-pointer';
+
+    // يلغي الحركات دون حذفها، ويرفض إن جعل أي رصيد سالباً
+    function voidMoves(list) {
+      const targets = list.filter(m => !m.voided);
+      const bal = () => targets.flatMap(m => ['main', 'nofliyin'].map(l => getStats(l, m.item, m.color).remaining));
+      const before = bal();
+      targets.forEach(m => { m.voided = true; m.voidedAt = new Date().toISOString(); });
+      if (bal().some((v, i) => v < 0 && v < before[i])) {
+        targets.forEach(m => { delete m.voided; delete m.voidedAt; });
+        showToast('لا يمكن الإلغاء: الكمية استُعملت في حركات لاحقة', 'err');
+        return false;
+      }
+      return true;
+    }
+    function cancelMove(i) {
+      const m = state.movements[i];
+      if (!confirm(`إلغاء: ${TYPE[m.type]} ${m.item} ${m.color} (${m.qty})؟`)) return;
+      if (voidMoves([m])) { saveState(); renderAll(); showToast('تم إلغاء الحركة'); }
+    }
+
+    function lowStock(loc) {
+      return ITEMS.flatMap(item => CATALOG[item].map(color => ({ item, color, have: getStats(loc, item, color).remaining, min: Number(state.minStock?.[`${loc}|${item}|${color}`]) || 0 })))
+        .filter(x => x.have < x.min);
+    }
+    function setMin(item, color, v) {
+      const n = v === '' ? 0 : parseQty(v, true);
+      if (n === null) { showToast('الحد يجب أن يكون عدداً صحيحاً', 'err'); return renderAll(); }
+      (state.minStock ||= {})[`${currentLoc}|${item}|${color}`] = n;
+      saveState(); renderAll();
+    }
+
+    function summaryText(date) {
+      const groups = {};
+      for (const m of state.movements) {
+        if (m.voided || m.date !== date) continue;
+        let title = TYPE[m.type];
+        if (m.type === 'sale') title += ' - ' + String(m.meta || '').split(' - ')[0];
+        else if (m.type === 'waste' || m.type === 'adjustment') title += ' ' + locName(m.loc);
+        const g = (groups[title] ||= {}), k = `${m.item} ${normalizeColor(m.item, m.color)}`;
+        g[k] = (g[k] || 0) + m.qty;
+      }
+      const body = Object.entries(groups).map(([t, g]) => `${t} (الإجمالي ${Object.values(g).reduce((a, b) => a + b, 0)})\n` + Object.entries(g).map(([k, q]) => `- ${k}: ${q}`).join('\n'));
+      return `ملخص يوم ${date}\n\n${body.join('\n\n') || 'لا توجد حركات'}`;
+    }
+    function copySummary() {
+      navigator.clipboard?.writeText(summaryText(draft.sumDate || todayISO()))
+        .then(() => showToast('تم نسخ الملخص'), () => showToast('تعذر النسخ', 'err'));
+    }
+
+    const EXTRA = {
+      log() {
+        const rows = state.movements.map((m, i) => ({ m, i })).reverse().filter(({ m }) => !draft.logDate || m.date === draft.logDate);
+        return card(`<input type="date" value="${esc(draft.logDate || '')}" onchange="draft.logDate=this.value; renderAll()" class="w-full border rounded-xl px-3 py-2" />
+          <p>كل الحركات (الأحدث أولاً). اترك التاريخ فارغاً لعرض الكل.</p>` + (rows.slice(0, 200).map(({ m, i }) => `
+          <div class="flex items-center justify-between gap-2 border-t pt-2 ${m.voided ? 'opacity-40 line-through' : ''}">
+            <div><b>${TYPE[m.type]}${m.type === 'waste' || m.type === 'adjustment' ? ' ' + locName(m.loc) : ''}: ${esc(m.item)} ${esc(m.color)} (${m.qty})</b><div class="text-slate-500">${esc(m.date)} • ${esc(m.meta)}</div></div>
+            ${m.voided ? '<span>ملغاة</span>' : `<button type="button" onclick="cancelMove(${i})" class="${btn} text-rose-700 border-rose-200">إلغاء</button>`}
+          </div>`).join('') || '<p>لا توجد حركات</p>'));
+      },
+      summary() {
+        const date = draft.sumDate || todayISO(), text = summaryText(date);
+        return card(`<input type="date" value="${esc(date)}" onchange="draft.sumDate=this.value; renderAll()" class="w-full border rounded-xl px-3 py-2" />
+          <div style="white-space:pre-line" class="font-bold">${esc(text)}</div>
+          <a href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener" class="block text-center ${btn} bg-olive-600 text-white">إرسال واتساب</a>
+          <button type="button" onclick="copySummary()" class="w-full ${btn}">نسخ الملخص</button>`);
+      },
+      alerts() {
+        const low = lowStock(currentLoc);
+        return card(`<b>تنبيهات ${locName(currentLoc)}</b>` + (low.map(x => `<p class="text-rose-700 font-bold">⚠️ ${x.item} ${x.color}: المتوفر ${x.have} والحد ${x.min}</p>`).join('') || '<p>لا يوجد نقص</p>')) +
+          card('<b>حدد الحد الأدنى لكل لون</b>' + ITEMS.map(item => CATALOG[item].map(c => `
+          <label class="flex items-center justify-between border-t pt-2"><span>${item} ${c} (المتوفر ${getStats(currentLoc, item, c).remaining})</span>
+          <input type="number" min="0" value="${Number(state.minStock?.[`${currentLoc}|${item}|${c}`]) || ''}" onchange="setMin('${item}','${c}',this.value)" class="w-20 border rounded-xl py-1.5 text-center" /></label>`).join('')).join(''));
+      }
+    };
+
+    function renderExtraBar() {
+      const low = lowStock(currentLoc).length;
+      const remind = state.movements.length && state.lastBackup !== todayISO();
+      document.getElementById('extraBar').innerHTML = `<div class="grid grid-cols-3 gap-1">` +
+        [['log', 'السجل'], ['summary', 'ملخص اليوم'], ['alerts', low ? `تنبيهات (${low})` : 'تنبيهات']].map(([id, l]) =>
+          `<button type="button" onclick="setTab('${id}')" class="${btn} ${currentTab === id ? 'bg-slate-700 text-white' : low && id === 'alerts' ? 'bg-rose-50 text-rose-700' : 'bg-white'}">${l}</button>`).join('') + '</div>' +
+        (remind ? `<button type="button" onclick="document.getElementById('exportJsonBtn').click()" class="w-full ${btn} bg-amber-50 text-amber-800 border-amber-200">⚠️ لم تصدّر نسخة احتياطية اليوم. اضغط للتصدير</button>` : '');
+    }
+
+    /* ============== INIT & EVENTS ============== */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      document.querySelectorAll('.loc-switch-btn').forEach(btn => {
+        btn.onclick = () => {
+          currentLoc = btn.dataset.loc;
+          currentTab = currentLoc === 'main' ? 'incoming' : 'sale';
+          renderAll();
+        };
+      });
+
+      document.getElementById('openSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
+
+      document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.viewMode = btn.dataset.view;
+          saveState();
+          applyViewMode();
+          showToast(state.viewMode === 'mobile' ? 'تم التبديل إلى وضع الهاتف' : 'تم التبديل إلى وضع الكمبيوتر');
+        };
+      });
+
+      document.getElementById('undoBatchBtn').onclick = () => {
+        if (!state.lastUndo) return;
+        if (!voidMoves(state.movements.slice(state.lastUndo.prevLen))) return;
+        const lbl = state.lastUndo.label;
+        state.lastUndo = null;
+        saveState(); renderAll();
+        document.getElementById('settingsModal').classList.add('hidden');
+        showToast(`تم التراجع عن آخر ترحيل (${lbl})`, 'warn');
+      };
+
+      document.getElementById('zeroBtn').onclick = () => {
+        if (!confirm('سيتم مسح كل البيانات والبدء من صفر. هل صدّرت نسخة احتياطية؟')) return;
+        state = { ...createInitialData(), viewMode: state.viewMode, opening: { main: {}, nofliyin: {} }, movements: [] };
+        storageLocked = false;
+        saveState(); renderAll();
+        document.getElementById('settingsModal').classList.add('hidden');
+        showToast('النظام الآن برصيد صفري');
+      };
+
+      document.getElementById('resetDemoBtn').onclick = () => {
+        if (!confirm('سيتم استبدال كل بياناتك ببيانات تجريبية. متأكد؟')) return;
+        state = createInitialData();
+        storageLocked = false;
+        saveState(); renderAll();
+        document.getElementById('settingsModal').classList.add('hidden');
+        showToast('تمت إعادة ضبط البيانات التجريبية');
+      };
+
+      document.getElementById('exportJsonBtn').onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `flower-system-backup-${todayISO()}.json`;
+        a.click();
+        state.lastBackup = todayISO(); saveState(); renderAll();
+        showToast('تم تصدير النسخة الاحتياطية JSON');
+      };
+
+      document.getElementById('exportCsvBtn').onclick = () => {
+        const rows = [['التاريخ', 'الموقع', 'النوع', 'الصنف', 'اللون', 'الكمية', 'ملاحظة', 'الحالة'], ...state.movements.map(m => [m.date, m.loc, m.type, m.item, m.color, m.qty, m.meta || '', m.voided ? 'متراجع عنها' : 'فعالة'])];
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `flower-movements-${todayISO()}.csv`;
+        a.click();
+        showToast('تم تصدير سجل الحركات CSV');
+      };
+
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const p = JSON.parse(String(r.result || ''));
+            const clean = sanitize(p);
+            if (!confirm('سيتم استبدال البيانات الحالية بالنسخة المستوردة. متابعة؟')) return;
+            state = clean; storageLocked = false; saveState(); renderAll();
+            document.getElementById('settingsModal').classList.add('hidden');
+            showToast('تم استيراد النسخة الاحتياطية بنجاح');
+          } catch (_) { showToast('ملف غير صالح', 'err'); }
+        };
+        r.readAsText(file, 'UTF-8');
+        e.target.value = '';
+      });
+
+      document.getElementById('closeFlowerModal').onclick = () => document.getElementById('flowerModal').classList.add('hidden');
+      document.getElementById('modalMinus5').onclick = () => adjModalQty(-5);
+      document.getElementById('modalPlus5').onclick = () => adjModalQty(5);
+      document.getElementById('modalQtyInput').addEventListener('input', checkModalWarn);
+      document.querySelectorAll('.modal-chip').forEach(ch => ch.onclick = () => adjModalQty(Number(ch.dataset.mchip)));
+      document.getElementById('modalAddBtn').onclick = () => {
+        const qty = parseQty(document.getElementById('modalQtyInput').value);
+        if (!modalCtx.color || !qty) return showToast('أدخل عدداً صحيحاً أكبر من صفر', 'err');
+        const color = normalizeColor(modalCtx.item, modalCtx.color);
+        const cart = state.carts[modalCtx.cartKey];
+        const ex = cart.find(x => x.item === modalCtx.item && x.color === color);
+        const problem = stockProblem(modalCtx.cartKey, [{ item: modalCtx.item, color, qty: qty + (ex ? ex.qty : 0) }]);
+        if (problem) return showToast(problem, 'err');
+        if (ex) ex.qty += qty; else cart.push({ item: modalCtx.item, color, qty });
+        saveState(); renderAll();
+        document.getElementById('flowerModal').classList.add('hidden');
+        showToast(`أضيف ${qty} من ${modalCtx.item} (${color})`);
+      };
+
+      document.getElementById('closePreviewModal').onclick = () => document.getElementById('previewModal').classList.add('hidden');
+      document.getElementById('previewCloseOnlyBtn').onclick = () => document.getElementById('previewModal').classList.add('hidden');
+
+      window.addEventListener('storage', e => {
+        if (e.key === STORAGE_KEY && e.newValue) { loadState(); renderAll(); }
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
